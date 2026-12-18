@@ -82,7 +82,6 @@ blockquote {
   display: none;
 }
 
-/* Обложки расположены в одной картинке по три в ряд. */
 .cover {
   width: 120px;
   height: 180px;

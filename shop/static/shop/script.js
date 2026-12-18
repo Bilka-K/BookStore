@@ -4,7 +4,6 @@ const books = document.querySelectorAll(".book");
 const empty = document.getElementById("empty");
 const count = document.getElementById("count");
 
-// Показываем книги, которые подходят и по поиску, и по жанру.
 function filterBooks() {
   const text = search.value.trim().toLowerCase();
   let found = 0;
@@ -29,7 +28,7 @@ function filterBooks() {
 search.addEventListener("input", filterBooks);
 genre.addEventListener("change", filterBooks);
 
-// Повторный клик убирает книгу из корзины.
+// -=============================== адление 
 for (const button of document.querySelectorAll(".book button")) {
   button.addEventListener("click", function () {
     const added = button.classList.toggle("added");
