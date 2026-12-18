@@ -2,86 +2,53 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bookies – Flash Sale Book</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="{% static 'shop/style.css' %}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bookies | Book catalog</title>
+  <link rel="icon" href="{% static 'shop/images/book.svg' %}">
+  <link rel="stylesheet" href="{% static 'shop/style.css' %}">
+  <script src="{% static 'shop/script.js' %}" defer></script>
 </head>
 <body>
-<form method="get" id="filters" style="display:contents">
-<aside>
-  <div class="brand"><div class="logo">B</div><span>Bookies</span></div>
-  <div class="crumb">Bookies &nbsp;›&nbsp; <b>Flash Sale Book</b>
-    {% if sel_cats or sel_locs or sel_price or q %}<a class="clear" href="{% url 'index' %}">Clear filters</a>{% endif %}
-  </div>
-
-  <div class="group">
-    <h3>Filter ⌄</h3>
-    <h4>Category</h4>
-    {% for c in categories %}
-    <label class="opt"><input type="checkbox" name="cat" value="{{ c.name }}" {% if c.name in sel_cats %}checked{% endif %} onchange="this.form.submit()">{{ c.name }}</label>
-    {% endfor %}
-  </div>
-  <div class="group">
-    <h4>Location</h4>
-    {% for l in locations %}
-    <label class="opt"><input type="checkbox" name="loc" value="{{ l.name }}" {% if l.name in sel_locs %}checked{% endif %} onchange="this.form.submit()">{{ l.name }}</label>
-    {% endfor %}
-  </div>
-  <div class="group">
-    <h3>Price ⌄</h3>
-    {% for key, label in price_ranges %}
-    <label class="price-chip" aria-pressed="{% if sel_price == key %}true{% else %}false{% endif %}">
-      <input type="radio" name="price" value="{{ key }}" hidden {% if sel_price == key %}checked{% endif %} onchange="this.form.submit()">{{ label }}
-    </label>
-    {% endfor %}
-  </div>
-</aside>
-
-<main>
   <header>
-    <div class="sent">Sent to ⌄<strong>📍 Yogyakarta 55283</strong></div>
-    <label class="search">
-      <span>🔍</span>
-      <input name="q" value="{{ q }}" type="search" placeholder="Find the best selling book of 2022…" aria-label="Search books">
-      <button type="submit">Search</button>
-    </label>
-    <div class="tools">
-      <span>🛒<span id="cartCount">{{ cart_count }}</span></span>
-      <span>💬</span><span>🔔</span><span class="avatar"></span>
+    <h1><img src="{% static 'shop/images/book.svg' %}" alt="" width="35"> Bookies</h1>
+    <input type="search" id="search" placeholder="Search by title or author" aria-label="Search books">
+    <div class="cart" aria-live="polite">
+      <img src="{% static 'shop/images/cart.svg' %}" alt="" width="22">
+      In cart: <span id="count">0</span>
     </div>
   </header>
-</form>
 
-  <section class="layout">
-    <div class="hero">
-      <h1>A book is a gift you can open again and again</h1>
-      <p>– Garrison Keillor</p>
-      <button class="btn fill">Claim Discount</button>
-      <button class="btn line">Open Flash Sale</button>
+  <main>
+    <div class="banner">
+      <blockquote>A book is a gift you can open again and again.</blockquote>
+      <p>Garrison Keillor</p>
     </div>
 
-    {% for b in books %}
-    <article class="card">
-      <div class="cover" style="--c1:{{ b.color_from }};--c2:{{ b.color_to }}">
-        {% if b.is_flash_sale %}<span class="tag">Flash Sale</span>{% endif %}
-        <span class="rate">{{ b.rating }}</span>
-        <div class="t">{{ b.title }}</div><div class="a">{{ b.author }}</div>
-      </div>
-      <h2>{{ b.title }}</h2>
-      <div class="author">{{ b.author }} <i></i></div>
-      <div class="price">{{ b.price_display }}</div>
-      <form method="post" action="{% url 'add_to_cart' b.pk %}" class="add-form">
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <button class="add" type="submit">Add to cart</button>
-      </form>
-    </article>
-    {% empty %}
-    <p class="empty">No books match these filters. <a class="clear" href="{% url 'index' %}">Clear filters</a></p>
-    {% endfor %}
-  </section>
-</main>
+    <div class="catalog-head">
+      <h2>Book catalog</h2>
+      <select id="genre" aria-label="Filter by genre">
+        <option value="">All genres</option>
+        <option>Adventure</option>
+        <option>Fantasy</option>
+        <option>Romance</option>
+        <option>Science fiction</option>
+      </select>
+    </div>
+
+    <div class="books">
+      {% for book in books %}
+        <article class="book" data-genre="{{ book.genre }}">
+          <div class="cover" style="background-position: {{ book.cover }}"></div>
+          <h3>{{ book.title }}</h3>
+          <p>{{ book.author }}</p>
+          <strong>Rp {{ book.price }}</strong>
+          <button>Add to cart</button>
+        </article>
+      {% endfor %}
+    </div>
+
+    <p id="empty" hidden>No books found. Try a different title or genre.</p>
+  </main>
 </body>
 </html>

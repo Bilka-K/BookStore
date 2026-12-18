@@ -1,45 +1,73 @@
-from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
+from django.shortcuts import render
 
-from .models import Book, Category, Location
 
-PRICE_RANGES = {
-    "1": (200_000, 900_000, "Rp 200 rb – Rp 900 rb"),
-    "2": (900_000, 3_500_000, "Rp 900 rb – Rp 3.5 jt"),
-}
+# Пока данные для каталога хранятся в списке.
+books = [
+    {
+        "title": "Storytelling Workbook",
+        "author": "James Squarespace",
+        "genre": "Fantasy",
+        "price": "810.000",
+        "cover": "0% 0%",
+    },
+    {
+        "title": "Stupore e Tremori",
+        "author": "Amélie Nothomb",
+        "genre": "Romance",
+        "price": "1.700.000",
+        "cover": "50% 0%",
+    },
+    {
+        "title": "Milk and Honey",
+        "author": "Rupi Kaur",
+        "genre": "Romance",
+        "price": "685.000",
+        "cover": "100% 0%",
+    },
+    {
+        "title": "The Picture of Dorian Gray",
+        "author": "Oscar Wilde",
+        "genre": "Fantasy",
+        "price": "250.000",
+        "cover": "0% 50%",
+    },
+    {
+        "title": "The Vampyres",
+        "author": "Christopher Frayling",
+        "genre": "Adventure",
+        "price": "2.750.000",
+        "cover": "50% 50%",
+    },
+    {
+        "title": "The Rubáiyát",
+        "author": "Omar Khayyám",
+        "genre": "Adventure",
+        "price": "420.000",
+        "cover": "100% 50%",
+    },
+    {
+        "title": "Blue Hours",
+        "author": "M. Sato",
+        "genre": "Science fiction",
+        "price": "930.000",
+        "cover": "0% 100%",
+    },
+    {
+        "title": "Matt",
+        "author": "A. Hale",
+        "genre": "Adventure",
+        "price": "560.000",
+        "cover": "50% 100%",
+    },
+    {
+        "title": "Red Orbit",
+        "author": "L. Vega",
+        "genre": "Science fiction",
+        "price": "1.250.000",
+        "cover": "100% 100%",
+    },
+]
 
 
 def index(request):
-    books = Book.objects.select_related("category", "location")
-    cats = request.GET.getlist("cat")
-    locs = request.GET.getlist("loc")
-    price = request.GET.get("price", "")
-    q = request.GET.get("q", "").strip()
-
-    if cats:
-        books = books.filter(category__name__in=cats)
-    if locs:
-        books = books.filter(location__name__in=locs)
-    if price in PRICE_RANGES:
-        low, high, _ = PRICE_RANGES[price]
-        books = books.filter(price__gte=low, price__lte=high)
-    if q:
-        books = books.filter(title__icontains=q) | books.filter(author__icontains=q)
-
-    return render(request, "shop/index.html", {
-        "books": books.distinct(),
-        "categories": Category.objects.all(),
-        "locations": Location.objects.all(),
-        "price_ranges": [(k, v[2]) for k, v in PRICE_RANGES.items()],
-        "sel_cats": cats, "sel_locs": locs, "sel_price": price, "q": q,
-        "cart_count": sum(request.session.get("cart", {}).values()),
-    })
-
-
-@require_POST
-def add_to_cart(request, pk):
-    book = get_object_or_404(Book, pk=pk)
-    cart = request.session.get("cart", {})
-    cart[str(book.pk)] = cart.get(str(book.pk), 0) + 1
-    request.session["cart"] = cart
-    return redirect(request.POST.get("next") or "index")
+    return render(request, "shop/index.html", {"books": books})
